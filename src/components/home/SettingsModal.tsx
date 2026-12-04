@@ -28,6 +28,7 @@ interface SettingsModalProps {
   onOpenCharacters: () => void;
   onReplayOnboarding: () => void;
   onOpenGoalEdit: () => void;
+  onOpenShowcase: () => void;
   onClose: () => void;
 }
 
@@ -43,6 +44,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onOpenCharacters,
   onReplayOnboarding,
   onOpenGoalEdit,
+  onOpenShowcase,
   onClose,
 }) => {
   return (
@@ -211,6 +213,24 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <span className="text-[13px] font-bold text-slate-500">
               {lang === 'zh' ? '简体中文' : 'English'}
             </span>
+          </button>
+
+          <button
+            onClick={() => {
+              sound.playDrop();
+              onOpenShowcase();
+            }}
+            className="w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50 cursor-pointer"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center">
+                <Sparkles className="w-5 h-5" />
+              </div>
+              <span className="font-bold text-[15px] text-slate-800">
+                {lang === 'zh' ? '3 个专属动画演示' : '3 Motion Showcase'}
+              </span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-slate-400" />
           </button>
 
           <button

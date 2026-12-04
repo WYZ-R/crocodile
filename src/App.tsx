@@ -4,6 +4,7 @@ import { CrocVariantId, DrinkLog, DrinkType, Language, OnboardingStep, Unit, Use
 import { sound } from './utils/sound';
 import { OnboardingFlow } from './components/onboarding/OnboardingFlow';
 import { MainHomeScreen } from './components/home/MainHomeScreen';
+import { AnimationShowcase } from './components/home/AnimationShowcase';
 
 const STORAGE_KEY = 'crocodile_hydration_v1';
 
@@ -63,6 +64,7 @@ export function App() {
   const [logs, setLogs] = useState<DrinkLog[]>(initial.logs);
   const [activeVariant, setActiveVariant] = useState<CrocVariantId>(initial.activeVariant);
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const [showcaseOpen, setShowcaseOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -131,10 +133,11 @@ export function App() {
                 key={item.id}
                 onClick={() => {
                   sound.playTap();
+                  setShowcaseOpen(false);
                   setStep(item.id);
                 }}
                 className={`w-full text-left px-3 py-2 rounded-xl text-[13px] font-bold transition cursor-pointer ${
-                  active
+                  !showcaseOpen && active
                     ? 'bg-[#00BCEB] text-white shadow-xs'
                     : 'text-slate-600 hover:bg-slate-100'
                 }`}
@@ -143,6 +146,19 @@ export function App() {
               </button>
             );
           })}
+          <button
+            onClick={() => {
+              sound.playDrop();
+              setShowcaseOpen(true);
+            }}
+            className={`w-full text-left px-3 py-2 rounded-xl text-[13px] font-extrabold transition cursor-pointer mt-2 ${
+              showcaseOpen
+                ? 'bg-emerald-500 text-white shadow-xs'
+                : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+            }`}
+          >
+            ✨ 3个专属动画演示
+          </button>
         </div>
         <button
           onClick={() => {
@@ -158,16 +174,16 @@ export function App() {
       </div>
 
       {/* Responsive iPhone-Proportioned App Viewport */}
-      <div
-        className={`relative w-full h-screen sm:w-[393px] sm:h-[844px] sm:max-h-[94vh] sm:rounded-[48px] sm:shadow-[0_24px_70px_rgba(15,23,42,0.18)] sm:ring-[10px] sm:ring-slate-900 overflow-hidden flex flex-col transition-colors duration-300 ${
-          step === 'goal' ? 'bg-[#00C0EE]' : 'bg-white'
-        }`}
-      >
+        <div
+          className={`relative w-full h-screen sm:w-[393px] sm:h-[844px] sm:max-h-[94vh] sm:rounded-[48px] sm:shadow-[0_24px_70px_rgba(15,23,42,0.18)] sm:ring-[10px] sm:ring-slate-900 overflow-hidden flex flex-col transition-colors duration-300 ${
+            !showcaseOpen && step === 'goal' ? 'bg-[#00C0EE]' : 'bg-white'
+          }`}
+        >
         {/* Subtle iOS Status Bar / Dynamic Island on desktop preview */}
         <div className="hidden sm:flex items-center justify-between px-7 pt-3 pb-1 text-[12px] font-bold bg-transparent z-50 pointer-events-none absolute top-0 left-0 right-0">
-          <span className={step === 'goal' ? 'text-white' : 'text-slate-800'}>21:54</span>
+          <span className={!showcaseOpen && step === 'goal' ? 'text-white' : 'text-slate-800'}>21:54</span>
           <div className="w-[104px] h-[28px] rounded-full bg-slate-950" />
-          <div className={`flex items-center gap-1 text-[11px] ${step === 'goal' ? 'text-white' : 'text-slate-800'}`}>
+          <div className={`flex items-center gap-1 text-[11px] ${!showcaseOpen && step === 'goal' ? 'text-white' : 'text-slate-800'}`}>
             <span>5G</span>
             <span>🔋</span>
           </div>
@@ -175,7 +191,9 @@ export function App() {
 
         {/* App Viewport Content (edge-to-edge so backdrops & cyan ocean fill 100%) */}
         <div className="flex-1 w-full h-full relative overflow-hidden">
-          {step !== 'done' ? (
+          {showcaseOpen ? (
+            <AnimationShowcase lang={lang} onBack={() => setShowcaseOpen(false)} />
+          ) : step !== 'done' ? (
             <OnboardingFlow
               step={step}
               setStep={setStep}
@@ -207,6 +225,7 @@ export function App() {
               setSoundEnabled={setSoundEnabled}
               onReplayOnboarding={() => setStep('welcome')}
               onOpenGoalCalculator={() => setStep('goal')}
+              onOpenShowcase={() => setShowcaseOpen(true)}
             />
           )}
         </div>

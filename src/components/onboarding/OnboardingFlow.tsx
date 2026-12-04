@@ -108,7 +108,8 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
 
   // Step 4: Goal calculator bottom sheets
   const [goalSheet, setGoalSheet] = useState<'gender' | 'weight' | 'activity' | 'weather' | 'custom' | null>(null);
-  const [hasEditedGoal, setHasEditedGoal] = useState(false);
+  const [weightChosen, setWeightChosen] = useState(profile.weightKg !== 65);
+  const [hasEditedGoal, setHasEditedGoal] = useState(Boolean(profile.gender) && profile.weightKg !== 65);
   const [customGoalInput, setCustomGoalInput] = useState(String(profile.dailyGoalMl));
 
   // Step 6: Personalizing 3-stage loader
@@ -634,7 +635,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
               </p>
             </div>
 
-            {/* 4 Interactive Parameter Rows */}
+            {/* 4 Interactive Parameter Rows (unselected required rows vibrate periodically matching 00:33!) */}
             <div className="relative z-10 space-y-3 my-auto w-full max-w-[300px] mx-auto">
               {[
                 {
@@ -645,8 +646,8 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                 },
                 {
                   key: 'weight' as const,
-                  label: hasEditedGoal || profile.weightKg !== 65 ? weightDisplay : lang === 'zh' ? '体重' : 'Weight',
-                  filled: hasEditedGoal || profile.weightKg !== 65,
+                  label: weightChosen ? weightDisplay : lang === 'zh' ? '体重' : 'Weight',
+                  filled: weightChosen,
                   icon: <Scale className="w-5 h-5" />,
                 },
                 {
@@ -668,18 +669,38 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                       <CloudSun className="w-5 h-5" />
                     ),
                 },
-              ].map((row) => (
+              ].map((row, idx) => (
                 <motion.button
                   key={row.key}
+                  animate={
+                    !row.filled && !goalSheet
+                      ? {
+                          x: [0, -5, 5, -4, 4, -2, 2, 0],
+                          rotate: [0, -0.9, 0.9, -0.6, 0.6, 0, 0, 0],
+                          scale: [1, 1.016, 1.016, 1.01, 1.01, 1, 1, 1],
+                        }
+                      : { x: 0, rotate: 0, scale: 1 }
+                  }
+                  transition={
+                    !row.filled && !goalSheet
+                      ? {
+                          duration: 0.56,
+                          delay: 0.8 + idx * 0.22,
+                          repeat: Infinity,
+                          repeatDelay: 2.0,
+                          ease: 'easeInOut',
+                        }
+                      : { duration: 0.2 }
+                  }
                   whileTap={{ scale: 0.97 }}
                   onClick={() => {
                     sound.playTap();
                     setGoalSheet(row.key);
                   }}
-                  className={`w-full px-5 py-3.5 rounded-full flex items-center justify-between transition cursor-pointer ${
+                  className={`w-full px-5 py-3.5 rounded-full flex items-center justify-between transition-colors cursor-pointer ${
                     row.filled
                       ? 'bg-[#00D0FA]/90 text-white shadow-sm'
-                      : 'bg-[#0099C2]/55 text-white/80'
+                      : 'bg-[#0099C2]/60 text-white/85 ring-1 ring-white/15'
                   }`}
                 >
                   <span className="font-bold text-[15px]">{row.label}</span>
@@ -790,6 +811,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                               onChange={(e) => {
                                 const val = Number(e.target.value);
                                 const kg = profile.weightUnit === 'kg' ? val : lbToKg(val);
+                                setWeightChosen(true);
                                 recalcGoal({ weightKg: kg, customGoalMl: null });
                               }}
                               className="w-44 accent-[#00BCEB] cursor-pointer"
@@ -820,6 +842,8 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                         <button
                           onClick={() => {
                             sound.playTap();
+                            setWeightChosen(true);
+                            recalcGoal({ weightKg: profile.weightKg, customGoalMl: null });
                             setGoalSheet(null);
                           }}
                           className="mt-4 px-10 py-3 rounded-full bg-[#1E293B] text-white font-bold text-[15px] cursor-pointer"

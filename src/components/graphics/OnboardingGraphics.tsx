@@ -2,6 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChallengeItem, Language } from '../../types';
 import { CrocodileCharacter, CrocodileFaceIcon } from './CrocodileArt';
+import {
+  CrocodileJumpAnimation,
+  CrocodileSittingSipAnimation,
+  CrocodileSwimAnimation,
+} from './PrecisionAnimations';
 
 /**
  * 00:00 — Animated waving/high-five cyan hands with sparkle rays
@@ -142,97 +147,29 @@ export const SmartReminderScene: React.FC<{ lang: Language }> = ({ lang }) => {
   return (
     <div className="relative w-full max-w-[318px] mx-auto">
       <div className="relative h-[300px] rounded-[30px] overflow-hidden bg-gradient-to-b from-[#BCEBFB] via-[#D9F4FE] to-[#A6EBFC] shadow-sm">
-        {/* Diagonal crisp sky sunbeams */}
-        <svg viewBox="0 0 320 300" className="absolute inset-0 w-full h-full">
-          <g fill="#FFFFFF" opacity={0.35}>
-            <polygon points="180,0 225,0 130,240 85,240" />
-            <polygon points="245,0 272,0 178,240 152,240" />
-          </g>
-
-          {/* Soft pastel city skyline silhouette */}
-          <g fill="#A3DFF7" opacity={0.7}>
-            <rect x="14" y="170" width="22" height="75" rx="3" />
-            <rect x="44" y="146" width="12" height="95" rx="2" />
-            <circle cx="50" cy="144" r="7" />
-            <line x1="50" y1="126" x2="50" y2="140" stroke="#A3DFF7" strokeWidth="3" />
-            <rect x="74" y="176" width="28" height="65" rx="3" />
-            <rect x="128" y="158" width="26" height="82" rx="3" />
-            <rect x="162" y="168" width="32" height="74" rx="3" />
-            <rect x="210" y="182" width="24" height="60" rx="3" />
-            <rect x="256" y="152" width="28" height="88" rx="3" />
-          </g>
-
-          {/* Animated floating little leaves */}
-          <motion.ellipse
-            cx="110"
-            cy="225"
-            rx="4"
-            ry="2.5"
-            fill="#4ADE80"
-            animate={{ x: [0, 30, 50], y: [0, -18, 6], rotate: [0, 90, 180] }}
-            transition={{ duration: 2.8, repeat: Infinity }}
-          />
-          <motion.ellipse
-            cx="215"
-            cy="220"
-            rx="4.5"
-            ry="2.5"
-            fill="#86EFAC"
-            animate={{ x: [0, -25, -45], y: [0, -14, 10], rotate: [0, -120, -220] }}
-            transition={{ duration: 3.1, repeat: Infinity }}
-          />
-
-          {/* Layered lush green hills & bushes */}
-          <path d="M 0 245 Q 65 205 140 238 Q 220 202 320 232 L 320 300 L 0 300 Z" fill="#63DE82" />
-          <path d="M -10 264 Q 40 228 110 258 Q 185 218 265 248 Q 300 232 330 252 L 330 300 L -10 300 Z" fill="#26C663" />
-          <path d="M -10 278 Q 85 256 175 276 Q 250 258 330 280 L 330 300 L -10 300 Z" fill="#18B256" />
-        </svg>
-
-        {/* Animated Crocodile character performing each reminder scene */}
+        {/* Precision code-driven animated Crocodile scenes matching reference 00:18 - 00:25 */}
         <AnimatePresence mode="wait">
-          {current.mode === 'leap' && (
+          {current.mode === 'straw' ? (
             <motion.div
-              key="leap"
-              initial={{ x: -160, y: 30, rotate: -14, opacity: 0 }}
-              animate={{
-                x: [-140, 20, 190],
-                y: [30, -26, 35],
-                rotate: [-12, 4, 14],
-                opacity: [0, 1, 1, 0],
-              }}
-              transition={{ duration: 2.9, ease: 'easeInOut' }}
-              className="absolute bottom-6 left-1/2 -translate-x-1/2 w-44 h-44 pointer-events-none"
+              key="sip-scene"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
+              className="absolute inset-0"
             >
-              <CrocodileCharacter variant="classic" className="w-full h-full" />
+              <CrocodileSittingSipAnimation className="w-full h-full" />
             </motion.div>
-          )}
-
-          {current.mode === 'straw' && (
+          ) : (
             <motion.div
-              key="straw"
-              initial={{ x: 120, y: 40, opacity: 0 }}
-              animate={{ x: 24, y: 12, opacity: 1 }}
-              exit={{ x: 130, opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 210, damping: 18 }}
-              className="absolute -bottom-6 right-1 w-56 h-56 pointer-events-none"
+              key={`jump-scene-${current.mode}`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
+              className="absolute inset-0"
             >
-              <CrocodileCharacter variant="straw" className="w-full h-full" />
-            </motion.div>
-          )}
-
-          {current.mode === 'trot' && (
-            <motion.div
-              key="trot"
-              initial={{ x: -150, opacity: 0 }}
-              animate={{
-                x: [-140, 10, 175],
-                y: [0, -10, 0, -10, 0],
-                opacity: [0, 1, 1, 0],
-              }}
-              transition={{ duration: 2.9, ease: 'linear' }}
-              className="absolute bottom-3 left-1/2 -translate-x-1/2 w-44 h-44 pointer-events-none"
-            >
-              <CrocodileCharacter variant="sunglasses" className="w-full h-full" />
+              <CrocodileJumpAnimation className="w-full h-full" />
             </motion.div>
           )}
         </AnimatePresence>
@@ -263,7 +200,7 @@ export const SmartReminderScene: React.FC<{ lang: Language }> = ({ lang }) => {
       </div>
 
       {/* Cute little green downward pointer notch at bottom center */}
-      <div className="w-5 h-5 bg-[#18B256] rotate-45 mx-auto -mt-2.5 rounded-xs" />
+      <div className="w-5 h-5 bg-[#16AE52] rotate-45 mx-auto -mt-2.5 rounded-xs" />
     </div>
   );
 };
@@ -335,18 +272,10 @@ export const UnderwaterBackdrop: React.FC = () => {
         />
       ))}
 
-      {/* Swimming Crocodile cruising gracefully across the top ocean zone */}
-      <motion.div
-        className="absolute top-[52px] w-36 h-18"
-        initial={{ x: -170 }}
-        animate={{ x: [-170, 420], y: [0, -6, 3, -5, 0] }}
-        transition={{
-          x: { duration: 11, repeat: Infinity, ease: 'linear' },
-          y: { duration: 3.4, repeat: Infinity, ease: 'easeInOut' },
-        }}
-      >
-        <CrocodileCharacter variant="swimming" className="w-full h-full" />
-      </motion.div>
+      {/* Swimming Crocodile cruising Left->Right then Right->Left (exact 00:29 organic breaststroke) */}
+      <div className="absolute top-[52px] left-0 right-0 h-[142px] pointer-events-none">
+        <CrocodileSwimAnimation showBackground={false} className="w-full h-full" />
+      </div>
     </div>
   );
 };

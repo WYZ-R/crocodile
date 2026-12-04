@@ -38,6 +38,7 @@ interface MainHomeScreenProps {
   setSoundEnabled: (v: boolean) => void;
   onReplayOnboarding: () => void;
   onOpenGoalCalculator: () => void;
+  onOpenShowcase: () => void;
 }
 
 export const MainHomeScreen: React.FC<MainHomeScreenProps> = ({
@@ -57,6 +58,7 @@ export const MainHomeScreen: React.FC<MainHomeScreenProps> = ({
   setSoundEnabled,
   onReplayOnboarding,
   onOpenGoalCalculator,
+  onOpenShowcase,
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const tipsRef = useRef<HTMLDivElement>(null);
@@ -559,6 +561,10 @@ export const MainHomeScreen: React.FC<MainHomeScreenProps> = ({
             onOpenGoalEdit={() => {
               setSettingsOpen(false);
               onOpenGoalCalculator();
+            }}
+            onOpenShowcase={() => {
+              setSettingsOpen(false);
+              onOpenShowcase();
             }}
             onClose={() => setSettingsOpen(false)}
           />

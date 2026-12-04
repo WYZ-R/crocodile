@@ -252,7 +252,12 @@ export const LiquidCrocodile: React.FC<LiquidCrocodileProps> = ({
       transition={{ duration: 0.45, ease: 'easeOut' }}
       className={`relative select-none flex items-center justify-center ${onClick ? 'cursor-pointer' : ''} ${className}`}
     >
-      <svg viewBox="0 0 320 320" className="w-full h-full overflow-visible">
+      <svg
+        viewBox="0 0 320 320"
+        className={`w-full h-full overflow-visible transition-opacity duration-300 ${
+          isFull ? 'opacity-0' : 'opacity-100'
+        }`}
+      >
         <defs>
           <clipPath id={`croc-clip-${clipId}`}>
             <CrocodileSilhouettePaths />
@@ -332,7 +337,11 @@ export const LiquidCrocodile: React.FC<LiquidCrocodileProps> = ({
           transition={{ type: 'spring', stiffness: 260, damping: 20 }}
           className="absolute inset-0 flex items-center justify-center pointer-events-none"
         >
-          <CrocodileCharacter variant={variant} className="w-full h-full" showDroplet />
+          <CrocodileCharacter
+            variant={variant}
+            className="w-full h-full"
+            showDroplet={variant === 'classic'}
+          />
         </motion.div>
       )}
     </motion.div>
